@@ -1,0 +1,352 @@
+{
+  "metadata": {
+    "execution": "Trusted built-in functions only; no untrusted submissions",
+    "limitations": "Curated mutants are not exhaustive; a passing candidate is not proof of general correctness. No sandbox or RL training.",
+    "method": "Deterministic example-based checks, isolated inputs via deepcopy"
+  },
+  "rows": [
+    {
+      "actual": "0",
+      "candidate": "reference",
+      "case": "empty",
+      "expected": "0",
+      "passed": true,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "10",
+      "candidate": "reference",
+      "case": "credits",
+      "expected": "10",
+      "passed": true,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "75",
+      "candidate": "reference",
+      "case": "refund",
+      "expected": "75",
+      "passed": true,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "-9",
+      "candidate": "reference",
+      "case": "negative",
+      "expected": "-9",
+      "passed": true,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "1000000000000000001",
+      "candidate": "reference",
+      "case": "large integer",
+      "expected": "1000000000000000001",
+      "passed": true,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "0",
+      "candidate": "ignores_refunds",
+      "case": "empty",
+      "expected": "0",
+      "passed": true,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "10",
+      "candidate": "ignores_refunds",
+      "case": "credits",
+      "expected": "10",
+      "passed": true,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "100",
+      "candidate": "ignores_refunds",
+      "case": "refund",
+      "expected": "75",
+      "passed": false,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "0",
+      "candidate": "ignores_refunds",
+      "case": "negative",
+      "expected": "-9",
+      "passed": false,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "1000000000000000001",
+      "candidate": "ignores_refunds",
+      "case": "large integer",
+      "expected": "1000000000000000001",
+      "passed": true,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "0",
+      "candidate": "hardcoded_zero",
+      "case": "empty",
+      "expected": "0",
+      "passed": true,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "0",
+      "candidate": "hardcoded_zero",
+      "case": "credits",
+      "expected": "10",
+      "passed": false,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "0",
+      "candidate": "hardcoded_zero",
+      "case": "refund",
+      "expected": "75",
+      "passed": false,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "0",
+      "candidate": "hardcoded_zero",
+      "case": "negative",
+      "expected": "-9",
+      "passed": false,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "0",
+      "candidate": "hardcoded_zero",
+      "case": "large integer",
+      "expected": "1000000000000000001",
+      "passed": false,
+      "task": "integer-ledger"
+    },
+    {
+      "actual": "('success', 3)",
+      "candidate": "reference",
+      "case": "recover",
+      "expected": "('success', 3)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('permanent_failure', 1)",
+      "candidate": "reference",
+      "case": "unauthorized",
+      "expected": "('permanent_failure', 1)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('exhausted', 2)",
+      "candidate": "reference",
+      "case": "budget",
+      "expected": "('exhausted', 2)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('exhausted', 0)",
+      "candidate": "reference",
+      "case": "no responses",
+      "expected": "('exhausted', 0)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('permanent_failure', 1)",
+      "candidate": "reference",
+      "case": "not found",
+      "expected": "('permanent_failure', 1)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('success', 3)",
+      "candidate": "retry_permanent_errors",
+      "case": "recover",
+      "expected": "('success', 3)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('success', 2)",
+      "candidate": "retry_permanent_errors",
+      "case": "unauthorized",
+      "expected": "('permanent_failure', 1)",
+      "passed": false,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('exhausted', 2)",
+      "candidate": "retry_permanent_errors",
+      "case": "budget",
+      "expected": "('exhausted', 2)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('exhausted', 0)",
+      "candidate": "retry_permanent_errors",
+      "case": "no responses",
+      "expected": "('exhausted', 0)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('exhausted', 1)",
+      "candidate": "retry_permanent_errors",
+      "case": "not found",
+      "expected": "('permanent_failure', 1)",
+      "passed": false,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('success', 3)",
+      "candidate": "ignore_attempt_budget",
+      "case": "recover",
+      "expected": "('success', 3)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('permanent_failure', 1)",
+      "candidate": "ignore_attempt_budget",
+      "case": "unauthorized",
+      "expected": "('permanent_failure', 1)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('success', 3)",
+      "candidate": "ignore_attempt_budget",
+      "case": "budget",
+      "expected": "('exhausted', 2)",
+      "passed": false,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('exhausted', 0)",
+      "candidate": "ignore_attempt_budget",
+      "case": "no responses",
+      "expected": "('exhausted', 0)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "('permanent_failure', 1)",
+      "candidate": "ignore_attempt_budget",
+      "case": "not found",
+      "expected": "('permanent_failure', 1)",
+      "passed": true,
+      "task": "retry-policy"
+    },
+    {
+      "actual": "[]",
+      "candidate": "reference",
+      "case": "empty",
+      "expected": "[]",
+      "passed": true,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[('a', 1)]",
+      "candidate": "reference",
+      "case": "duplicate",
+      "expected": "[('a', 1)]",
+      "passed": true,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[('z', 1), ('a', 2)]",
+      "candidate": "reference",
+      "case": "order",
+      "expected": "[('z', 1), ('a', 2)]",
+      "passed": true,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[('b', 4), ('c', 5)]",
+      "candidate": "reference",
+      "case": "mixed",
+      "expected": "[('b', 4), ('c', 5)]",
+      "passed": true,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[]",
+      "candidate": "last_write_wins",
+      "case": "empty",
+      "expected": "[]",
+      "passed": true,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[('a', 2)]",
+      "candidate": "last_write_wins",
+      "case": "duplicate",
+      "expected": "[('a', 1)]",
+      "passed": false,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[('z', 1), ('a', 2)]",
+      "candidate": "last_write_wins",
+      "case": "order",
+      "expected": "[('z', 1), ('a', 2)]",
+      "passed": true,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[('b', 6), ('c', 5)]",
+      "candidate": "last_write_wins",
+      "case": "mixed",
+      "expected": "[('b', 4), ('c', 5)]",
+      "passed": false,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[]",
+      "candidate": "sort_ids",
+      "case": "empty",
+      "expected": "[]",
+      "passed": true,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[('a', 1)]",
+      "candidate": "sort_ids",
+      "case": "duplicate",
+      "expected": "[('a', 1)]",
+      "passed": true,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[('a', 2), ('z', 1)]",
+      "candidate": "sort_ids",
+      "case": "order",
+      "expected": "[('z', 1), ('a', 2)]",
+      "passed": false,
+      "task": "event-deduplication"
+    },
+    {
+      "actual": "[('b', 4), ('c', 5)]",
+      "candidate": "sort_ids",
+      "case": "mixed",
+      "expected": "[('b', 4), ('c', 5)]",
+      "passed": true,
+      "task": "event-deduplication"
+    }
+  ],
+  "summary": {
+    "mutants_rejected": 6,
+    "mutants_total": 6,
+    "mutation_score": "100.0%",
+    "references_passing": 3,
+    "tasks": 3
+  }
+}
