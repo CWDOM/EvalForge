@@ -26,3 +26,17 @@ class EngineTests(unittest.TestCase):
             for name,candidate in task.mutants.items():
                 with self.subTest(task=task.name, mutant=name):
                     self.assertTrue(any(not r['passed'] for r in check_cases(candidate,task.cases)))
+
+    def test_nested_types_do_not_coerce(self):
+        case = Case("nested", (), {"items": [1, (0,)]})
+        self.assertFalse(check_cases(lambda: {"items": [True, (False,)]}, [case])[0]["passed"])
+        self.assertTrue(check_cases(lambda: {"items": [1, (0,)]}, [case])[0]["passed"])
+
+    def test_dictionary_keys_are_type_sensitive(self):
+        self.assertFalse(check_cases(lambda: {True: "x"}, [Case("key", (), {1: "x"})])[0]["passed"])
+
+    def test_empty_verifier_cannot_pass_vacuously(self):
+        with self.assertRaisesRegex(ValueError, "at least one case"):
+            check_cases(lambda: 1, [])
+        with self.assertRaisesRegex(ValueError, "at least one evaluation task"):
+            evaluate([])

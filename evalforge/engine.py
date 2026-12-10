@@ -1,12 +1,33 @@
 from copy import deepcopy
 from .tasks import TASKS
 
+def strict_equal(actual, expected):
+    """Compare nested outputs without implicit numeric type coercion."""
+    if type(actual) is not type(expected):
+        return False
+    if isinstance(expected, (list, tuple)):
+        return len(actual) == len(expected) and all(
+            strict_equal(a, e) for a, e in zip(actual, expected))
+    if isinstance(expected, dict):
+        return len(actual) == len(expected) and all(
+            any(strict_equal(ak, ek) and strict_equal(av, ev)
+                for ak, av in actual.items())
+            for ek, ev in expected.items())
+    if isinstance(expected, (set, frozenset)):
+        return len(actual) == len(expected) and all(
+            any(strict_equal(a, e) for a in actual) for e in expected)
+    return actual == expected
+
+
 def check_cases(candidate, cases):
+    cases = tuple(cases)
+    if not cases:
+        raise ValueError("a verifier must contain at least one case")
     rows=[]
     for case in cases:
         try:
             actual=candidate(*deepcopy(case.args))
-            passed=type(actual) is type(case.expected) and actual==case.expected
+            passed=strict_equal(actual, case.expected)
             detail=repr(actual)
         except Exception as exc:
             passed=False
@@ -15,6 +36,9 @@ def check_cases(candidate, cases):
     return rows
 
 def evaluate(tasks=TASKS):
+    tasks = tuple(tasks)
+    if not tasks:
+        raise ValueError("at least one evaluation task is required")
     rows=[]
     references_ok=0
     mutants_total=0
