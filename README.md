@@ -1,67 +1,96 @@
 # EvalForge
 
-A dependency-free Python evaluation harness for curated software-engineering tasks. It compares trusted reference solutions and deliberately incorrect implementations against deterministic test cases, producing searchable HTML and JSON evidence. Intended as a portfolio MVP for code evaluation, not a complete reinforcement-learning environment.
+EvalForge runs repeatable regression checks against trusted Python functions. It compares a reference implementation and intentionally incorrect variants against the same explicit test cases, then writes an HTML report for review and JSON for CI. Use it to test whether your fixtures catch known failure modes before relying on them as a gate.
 
-## Quick start (Python 3.11+)
+## Install
+
+Requires Python 3.11 or later. EvalForge has no runtime dependencies.
+
+Install the versioned wheel with [pipx](https://pipx.pypa.io/):
 
 ```bash
-python -m evalforge --out output
-python -m unittest discover -s tests -v
+pipx install https://github.com/CWDOM/EvalForge/releases/download/v0.1.0/cwdom_evalforge-0.1.0-py3-none-any.whl
 ```
 
-Open `output/index.html`. A generated example is in `demo/`. The CLI exits nonzero when a reference fails or a curated mutant survives.
+Other versions and release files are available on [GitHub Releases](https://github.com/CWDOM/EvalForge/releases). To install from a checkout, run `python -m pip install .` from the repository root, preferably in a virtual environment.
 
-## Problem
+## Run from the command line
 
-Code that looks plausible or compiles can violate requirements. Evaluation needs concrete contracts, independent expected outputs, edge cases, repeatable execution and evidence of whether a verifier actually rejects wrong implementations.
+```bash
+evalforge --out output
+```
 
-## Task bank
+The installed command runs the bundled task suite. `python -m evalforge --out output` runs the same suite directly from a source checkout. The output directory defaults to `output`; use a different directory for each run if you need to retain past results.
 
-| Task | Contract | Incorrect alternatives |
+- **`output/index.html`**: Open locally in a browser and filter by task, candidate, case, or value.
+- **`output/report.json`**: Read `summary` for reference and mutant counts, and `rows` for each case's expected and observed value.
+- **Exit codes**: `0` means all references passed and every deliberately incorrect variant was caught. `1` means the gate failed or the command could not finish; check the generated report or stderr. Invalid CLI arguments exit `2`.
+
+A deliberately incorrect variant (a *mutant*) is caught when it fails at least one case. Failures on mutants are therefore expected. The reported mutation score is the share of the supplied mutants that were caught. It is not a measure of coverage across all possible faults.
+
+## Bundled tasks
+
+| Task | Expected behavior | Example bugs the cases catch |
 | --- | --- | --- |
-| Integer ledger | Signed integer minor-unit sum | Ignore refunds; return zero |
-| HTTP retry policy | Bounded retries, distinguish permanent errors | Retry permanent errors; ignore budget |
-| Event deduplication | First payload wins; preserve arrival order | Last write wins; sort IDs |
+| Integer ledger | Sum signed amounts in integer minor units. | Ignoring refunds or returning a constant. |
+| HTTP retry policy | Classify a fixed sequence of results with a bounded retry budget. | Retrying permanent errors or exceeding the attempt limit. |
+| Event deduplication | Keep the first payload for each ID in first-seen order. | Keeping the last payload or sorting by event ID. |
 
-Retry policy is a deterministic simulation, not an HTTP client. The harness uses only predefined trusted functions. It does not execute arbitrary uploaded code, provide a sandbox, make network requests, or train models.
+The retry task is a simulation: no HTTP requests are sent. The checked-in [sample report](demo/report.json) contains 42 case results across three reference functions and six incorrect variants.
 
-## Architecture
+## Evaluate your own trusted functions
 
-```mermaid
-flowchart LR
- A[Task and contract] --> D[Evaluator]
- B[Reference implementation] --> D
- C[Curated mutants] --> D
- E[Independent expected outputs] --> D
- D --> F[Case-level results]
- F --> G[JSON evidence]
- F --> H[Searchable HTML report]
+Use the Python API for your own regression checks. Define cases with independently chosen expected results; include both normal and edge inputs. Add one wrong variant per failure mode you want to catch. Register trusted functions in a separate script as shown below, or add a task to `TASKS` in `evalforge/tasks.py` in your own checkout to include it in the CLI suite.
+
+```python
+from pathlib import Path
+
+from evalforge.engine import evaluate
+from evalforge.report import write_report
+from evalforge.tasks import Case, Task
+
+
+def count_active(flags):
+    return sum(flag is True for flag in flags)
+
+
+def count_all(flags):
+    return len(flags)
+
+
+task = Task(
+    name="active-count",
+    description="Count only explicit True flags.",
+    cases=(
+        Case("empty", ([],), 0),
+        Case("mixed flags", ([False, True, False],), 1),
+    ),
+    reference=count_active,
+    mutants={"counts_inactive_flags": count_all},
+)
+
+report = evaluate((task,))
+write_report(Path("active-count-report"), "Active flag regression checks", **report)
+summary = report["summary"]
+raise SystemExit(int(
+    summary["references_passing"] != summary["tasks"]
+    or summary["mutants_rejected"] != summary["mutants_total"]
+))
 ```
 
-- `tasks.py`: task specs, explicit fixtures, reference implementations, deliberately broken alternatives.
-- `engine.py`: deep copies each fixture, compares result type and value, records exceptions as failed cases, calculates curated mutation score.
-- `report.py`: escaped HTML and JSON reports, atomically replaced per file.
-- `tests/`: verifies references, rejection of mutants, repeatability, input isolation, exception behavior, type checking and escaping.
+Each candidate gets a deep copy of the fixture arguments. The evaluator checks top-level result type and equality, and records exceptions as failed cases. If you need strict nested type checks, express those as explicit assertions in your task or add a comparator. Reports replace each output file atomically; the two files are not published as a single transaction.
 
-A mutation score of 100% here means all six curated wrong implementations were rejected. It does not prove general correctness, security or full mutation coverage. Type checking at the top level does not enforce nested types. Expected outputs are hand-authored fixtures, not calculated from the same candidate under test.
+## Operating limits
 
-## Docker and CI
+EvalForge executes trusted code in the current Python process. It does not load arbitrary submissions, sandbox code, enforce timeouts, or prevent side effects from functions you add. Use pure, deterministic functions and do not run unknown code or use fixtures containing secrets: reports include expected and observed values and may also include exception messages. Run CI jobs with a new output directory and save the report as a CI artifact if you need to compare historical results.
+
+## Develop and verify
+
+From a source checkout:
 
 ```bash
-docker build -t evalforge .
-docker run --rm evalforge
+python -m unittest discover -s tests -v
+python -m evalforge --out output
 ```
 
-For persistent output mount a writable directory owned by UID 10001 at `/app/output`. GitHub Actions configuration runs unit tests on Python 3.11–3.13. Docker and remote CI have not been executed in the authoring environment.
-
-## Demo results
-
-3/3 trusted references passed, 6/6 curated mutants rejected, 100% curated mutation score. Eight unit tests passed locally at initial build. The 14 task fixtures are run against three implementations per task (42 case results). Reproduce the runs before relying on the results.
-
-## Next steps and security boundaries
-
-Add property-based tests, more diverse mutants, hidden independent fixtures and task manifests. Before accepting untrusted code, design a separate hardened execution service with resource limits, no secrets, network isolation, disposable environments, timeouts and restricted filesystem access. Docker alone is not sufficient as a hostile-code sandbox. No untrusted execution is enabled in this MVP.
-
-## Interview defense
-
-Explain why expected outputs are independent, how a weak verifier can pass incorrect solutions, why tests should avoid real network calls, how exceptions are recorded, why inputs are copied, and what would be needed for safe untrusted execution. This project was initially generated with AI assistance; personally review and extend it before claiming ownership of particular engineering decisions.
+The bundled Dockerfile is an optional way to run the same commands in a container. Build with `docker build -t evalforge .` and run with `docker run --rm evalforge`. To keep reports, mount a directory writable by container UID 10001 at `/app/output`. The container is not an isolation boundary for untrusted submissions.

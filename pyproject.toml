@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cwdom-evalforge"
+version = "0.1.0"
+description = "Run deterministic regression evaluations against trusted implementations."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+evalforge = "evalforge.__main__:main"
+
+[tool.setuptools]
+packages = ["evalforge"]
